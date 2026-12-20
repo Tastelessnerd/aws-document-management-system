@@ -145,14 +145,23 @@ See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** for the console walkthrough, wh
 - troubleshooting and clean-up.
 
 ## Screenshots
+Taken from the live deployment on AWS (EC2, Mumbai region).
 
-| Sign in | Folder view |
+| Sign in | Dashboard |
 |---|---|
-| ![Login](docs/screenshots/01-login.png) | ![Folder](docs/screenshots/03-folder.png) |
-| **Document details** | **Search** |
-| ![Document](docs/screenshots/04-document.png) | ![Search](docs/screenshots/05-search.png) |
-| **Audit log** | **Mobile** |
-| ![Activity](docs/screenshots/06-activity.png) | ![Mobile](docs/screenshots/08-mobile.png) |
+| ![Login](docs/screenshots/01-login.png) | ![Dashboard](docs/screenshots/02-dashboard.png) |
+| **Folder view** | **Another user opening my document gets 404** |
+| ![Folder](docs/screenshots/03-folder.png) | ![404](docs/screenshots/04-not-yours.png) |
+
+### Security proof (AWS console)
+
+| Object encrypted with SSE-KMS (customer-managed key) | Direct S3 URL is blocked |
+|---|---|
+| ![SSE-KMS](docs/screenshots/05-s3-encryption.png) | ![AccessDenied](docs/screenshots/06-s3-access-denied.png) |
+
+**Presigned download links expire after 60 seconds:**
+
+![Expired link](docs/screenshots/07-link-expired.png)
 
 ## Possible next steps
 
