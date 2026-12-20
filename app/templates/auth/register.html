@@ -1,0 +1,16 @@
+{% extends "auth/_layout.html" %}
+{% from "auth/_field.html" import field %}
+{% block title %}Create account{% endblock %}
+{% block auth_form %}
+<h2>Create your account</h2>
+<p class="muted">It takes less than a minute.</p>
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.full_name, autocomplete="name", autofocus=True) }}
+  {{ field(form.email, autocomplete="email") }}
+  {{ field(form.password, autocomplete="new-password", hint="At least 8 characters, with a letter and a number.") }}
+  {{ field(form.confirm, autocomplete="new-password") }}
+  <button class="btn btn-primary btn-block" type="submit">Create account</button>
+</form>
+<p class="switch">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+{% endblock %}

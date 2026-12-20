@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Run DocVault's Flask CLI commands as the service user, with /opt/dms/.env loaded.
+# Examples:  dms init-db    dms check-db    dms check-aws
+set -euo pipefail
+cd /opt/dms/app
+exec sudo -u dms /opt/dms/venv/bin/flask --app wsgi "$@"

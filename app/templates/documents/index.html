@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, doc_rows, pager %}
+{% block title %}{{ folder.name if folder else "My documents" }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="{{ url_for('documents.index') }}">{{ icon("home", 16) }} Home</a>
+      {% for f in breadcrumb %}
+        <span class="sep">{{ icon("chevron", 14) }}</span>
+        {% if loop.last %}<span aria-current="page">{{ f.name }}</span>{% else %}<a href="{{ url_for('documents.index', folder=f.id) }}">{{ f.name }}</a>{% endif %}
+      {% endfor %}
+    </nav>
+    <h1>{{ folder.name if folder else "My documents" }}</h1>
+  </div>
+  <form class="quick-search" action="{{ url_for('documents.search') }}" method="get" role="search">
+    {{ icon("search", 16) }}
+    <input type="search" name="q" placeholder="Search your documents" aria-label="Search your documents">
+  </form>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <section class="card">
+      <h2 class="card-title">{{ icon("upload") }} Upload{% if folder %} to “{{ folder.name }}”{% endif %}</h2>
+      <form method="post" action="{{ url_for('documents.upload') }}" enctype="multipart/form-data" class="upload-form">
+        {{ upload_form.hidden_tag() }}
+        <label class="dropzone" data-dropzone>
+          {{ upload_form.file(accept=accept, required=True, **{"data-max-bytes": max_upload_mb * 1024 * 1024}) }}
+          <span class="dz-icon">{{ icon("file", 26) }}</span>
+          <span class="dz-text" data-dz-text>Choose a file or drop it here</span>
+          <span class="dz-hint">PDF, Office, images, text, ZIP<br>Up to {{ max_upload_mb }} MB</span>
+        </label>
+        <div class="field">
+          <label for="tags">Tags <span class="muted">(comma separated)</span></label>
+          {{ upload_form.tags(id="tags", placeholder="e.g. invoice, 2026") }}
+        </div>
+        <div class="field">
+          <label for="description">Description <span class="muted">(optional)</span></label>
+          {{ upload_form.description(id="description", rows=2) }}
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">{{ icon("lock", 16) }} Encrypt &amp; upload</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">{{ icon("folder-plus") }} New folder</h2>
+      {% if can_nest %}
+      <form method="post" action="{{ url_for('documents.create_folder') }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="parent_id" value="{{ folder.id if folder else '' }}">
+        <input type="text" name="name" maxlength="100" placeholder="Folder name" required aria-label="Folder name">
+        <button class="btn" type="submit">Create</button>
+      </form>
+      {% else %}
+      <p class="muted small">Folders can be nested up to 5 levels deep.</p>
+      {% endif %}
+    </section>
+
+    {% if storage %}
+    <section class="card">
+      <h2 class="card-title">Storage</h2>
+      <progress class="meter" value="{{ storage.percent }}" max="100" aria-label="Storage used">{{ storage.percent }}%</progress>
+      <p class="small muted">{{ storage.used|filesize }} of {{ storage.quota|filesize }} used</p>
+    </section>
+    {% endif %}
+  </aside>
+
+  <section class="content">
+    {% if folder %}
+    <div class="folder-tools">
+      <details class="menu">
+        <summary class="btn btn-ghost">{{ icon("edit", 16) }} Rename</summary>
+        <form method="post" action="{{ url_for('documents.rename_folder', folder_id=folder.id) }}" class="inline-form menu-body">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="text" name="name" value="{{ folder.name }}" maxlength="100" required aria-label="New folder name">
+          <button class="btn" type="submit">Save</button>
+        </form>
+      </details>
+      <form method="post" action="{{ url_for('documents.delete_folder', folder_id=folder.id) }}" data-confirm="Delete the folder “{{ folder.name }}”? It must be empty.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-ghost btn-danger-text" type="submit">{{ icon("trash", 16) }} Delete folder</button>
+      </form>
+    </div>
+    {% endif %}
+
+    {% if subfolders %}
+    <h2 class="section-title">Folders</h2>
+    <div class="folder-grid">
+      {% for sub in subfolders %}
+      <a class="folder-card" href="{{ url_for('documents.index', folder=sub.id) }}">
+        <span class="folder-icon">{{ icon("folder", 22) }}</span>
+        <span class="folder-name">{{ sub.name }}</span>
+        <span class="folder-count">{{ folder_counts.get(sub.id, 0) }} file{{ "" if folder_counts.get(sub.id, 0) == 1 else "s" }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="section-head">
+      <h2 class="section-title">Files <span class="count">{{ pagination.total }}</span></h2>
+      <div class="sort" aria-label="Sort files">
+        {% for key, label in [("updated", "Recent"), ("name", "Name"), ("size", "Size"), ("oldest", "Oldest")] %}
+        <a href="{{ url_for('documents.index', folder=folder.id if folder else None, sort=key) }}" class="{{ 'active' if sort == key }}">{{ label }}</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if pagination.items %}
+      {{ doc_rows(pagination.items) }}
+      {{ pager(pagination, "documents.index") }}
+    {% else %}
+      <div class="empty">
+        <span class="empty-icon">{{ icon("file", 32) }}</span>
+        <p><strong>No files here yet.</strong></p>
+        <p class="muted">Upload a document using the panel on the left. It will be encrypted with your AWS KMS key before it is stored in S3.</p>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

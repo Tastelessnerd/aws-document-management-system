@@ -1,0 +1,56 @@
+{% from "_macros.html" import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }}{% endblock %} · {{ app_name }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% if current_user.is_authenticated %}
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="{{ url_for('documents.index') }}">
+      <span class="brand-mark">{{ icon("shield", 20) }}</span>{{ app_name }}
+    </a>
+    <nav class="mainnav" aria-label="Main">
+      {% set ep = request.endpoint or "" %}
+      <a href="{{ url_for('documents.index') }}" class="{{ 'active' if ep in ['documents.index', 'documents.detail'] }}">{{ icon("folder") }}<span>Documents</span></a>
+      <a href="{{ url_for('documents.search') }}" class="{{ 'active' if ep == 'documents.search' }}">{{ icon("search") }}<span>Search</span></a>
+      <a href="{{ url_for('documents.activity') }}" class="{{ 'active' if ep == 'documents.activity' }}">{{ icon("activity") }}<span>Activity</span></a>
+    </nav>
+    <div class="user">
+      <span class="avatar" aria-hidden="true">{{ current_user.first_name[:1]|upper }}</span>
+      <span class="user-name hide-sm">{{ current_user.first_name }}</span>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="icon-btn" type="submit" title="Sign out" aria-label="Sign out">{{ icon("logout") }}</button>
+      </form>
+    </div>
+  </div>
+</header>
+{% endif %}
+
+<main class="{% block main_class %}container{% endblock %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flashes" role="status">
+      {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+{% if current_user.is_authenticated %}
+<footer class="footer">
+  <span>{{ icon("lock", 14) }} Files stored in Amazon S3, encrypted with AWS KMS · Metadata in Amazon RDS</span>
+</footer>
+{% endif %}
+</body>
+</html>

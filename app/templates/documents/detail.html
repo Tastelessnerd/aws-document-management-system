@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, type_badge %}
+{% block title %}{{ doc.filename }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="{{ url_for('documents.index') }}">{{ icon("home", 16) }} Home</a>
+      {% if doc.folder %}
+        {% for f in doc.folder.ancestors() + [doc.folder] %}
+        <span class="sep">{{ icon("chevron", 14) }}</span><a href="{{ url_for('documents.index', folder=f.id) }}">{{ f.name }}</a>
+        {% endfor %}
+      {% endif %}
+    </nav>
+    <h1 class="doc-title">{{ type_badge(doc.extension) }} <span>{{ doc.filename }}</span></h1>
+  </div>
+  <div class="actions-row">
+    {% if previewable %}
+    <a class="btn" href="{{ url_for('documents.download', doc_id=doc.id, inline=1) }}" target="_blank" rel="noopener noreferrer">{{ icon("eye", 16) }} Preview</a>
+    {% endif %}
+    <a class="btn btn-primary" href="{{ url_for('documents.download', doc_id=doc.id) }}">{{ icon("download", 16) }} Download</a>
+  </div>
+</div>
+
+<div class="layout layout-detail">
+  <section class="card">
+    <h2 class="card-title">Details</h2>
+    <dl class="meta-list">
+      <div><dt>Type</dt><dd>{{ doc.extension|file_label }} (.{{ doc.extension }})</dd></div>
+      <div><dt>Size</dt><dd>{{ doc.size_bytes|filesize }}</dd></div>
+      <div><dt>Folder</dt><dd>{{ doc.folder.path if doc.folder else "Home" }}</dd></div>
+      <div><dt>Uploaded</dt><dd>{{ doc.created_at|localtime }}</dd></div>
+      <div><dt>Last changed</dt><dd>{{ doc.updated_at|localtime }}</dd></div>
+      <div><dt>Encryption</dt><dd><span class="pill pill-ok">{{ icon("lock", 14) }} SSE-KMS</span></dd></div>
+      <div><dt>SHA-256</dt><dd><code class="hash">{{ doc.sha256 }}</code></dd></div>
+    </dl>
+    <p class="small muted">Downloads use a private signed link that expires after {{ config.PRESIGNED_URL_EXPIRY }} seconds.</p>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">{{ icon("edit") }} Edit &amp; organise</h2>
+    <form method="post" action="{{ url_for('documents.edit', doc_id=doc.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="filename">File name</label>
+        <input id="filename" type="text" name="filename" value="{{ doc.filename }}" maxlength="200" required>
+      </div>
+      <div class="field">
+        <label for="folder_id">Folder</label>
+        <select id="folder_id" name="folder_id">
+          <option value="">Home</option>
+          {% for fid, path in folder_choices %}
+          <option value="{{ fid }}" {{ "selected" if doc.folder_id == fid }}>{{ path }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="tags">Tags <span class="muted">(comma separated)</span></label>
+        <input id="tags" type="text" name="tags" value="{{ doc.tags }}" maxlength="300">
+      </div>
+      <div class="field">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="3" maxlength="1000">{{ doc.description }}</textarea>
+      </div>
+      <button class="btn btn-primary" type="submit">Save changes</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">{{ icon("activity") }} Recent activity</h2>
+    {% if history %}
+    <ul class="timeline">
+      {% for h in history %}
+      <li><span>{{ action_labels.get(h.action, h.action) }}</span><span class="muted small">{{ h.created_at|localtime }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">No activity yet.</p>{% endif %}
+  </section>
+
+  <section class="card card-danger">
+    <h2 class="card-title">{{ icon("trash") }} Delete</h2>
+    <p class="muted small">Removes the file from S3 and its record from the database.</p>
+    <form method="post" action="{{ url_for('documents.delete', doc_id=doc.id) }}" data-confirm="Delete “{{ doc.filename }}” permanently?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-danger" type="submit">Delete document</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

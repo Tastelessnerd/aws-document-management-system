@@ -1,0 +1,76 @@
+{# Small inline SVG icon set (stroke icons, 24x24 grid). #}
+{% macro icon(name, size=18) -%}
+<svg class="icon" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if name == "folder" %}<path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 9.7v8.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/>
+{%- elif name == "folder-plus" %}<path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 9.7v8.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><path d="M12 11.5v5M9.5 14h5"/>
+{%- elif name == "file" %}<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>
+{%- elif name == "upload" %}<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+{%- elif name == "download" %}<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+{%- elif name == "search" %}<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>
+{%- elif name == "trash" %}<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>
+{%- elif name == "lock" %}<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>
+{%- elif name == "eye" %}<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>
+{%- elif name == "home" %}<path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/>
+{%- elif name == "activity" %}<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>
+{%- elif name == "edit" %}<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/>
+{%- elif name == "shield" %}<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.2 2.2 4.4-4.4"/>
+{%- elif name == "logout" %}<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l4-4-4-4M14 12H4"/>
+{%- elif name == "chevron" %}<path d="m9 6 6 6-6 6"/>
+{%- endif %}
+</svg>
+{%- endmacro %}
+
+{% macro type_badge(ext) -%}
+<span class="badge badge-{{ ext|file_category }}">{{ ext|upper }}</span>
+{%- endmacro %}
+
+{% macro doc_rows(documents, show_folder=False) -%}
+<div class="table-wrap">
+<table class="doc-table">
+  <thead>
+    <tr>
+      <th>Name</th>
+      {% if show_folder %}<th class="hide-sm">Folder</th>{% endif %}
+      <th class="num hide-sm">Size</th>
+      <th class="hide-sm">Updated</th>
+      <th class="actions"><span class="sr-only">Actions</span></th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for doc in documents %}
+    <tr>
+      <td>
+        <div class="doc-name">
+          {{ type_badge(doc.extension) }}
+          <div>
+            <a href="{{ url_for('documents.detail', doc_id=doc.id) }}" class="doc-link">{{ doc.filename }}</a>
+            {% if doc.tag_list %}
+            <div class="tags">{% for tag in doc.tag_list %}<a class="tag" href="{{ url_for('documents.search', q=tag) }}">{{ tag }}</a>{% endfor %}</div>
+            {% endif %}
+            <div class="meta show-sm">{{ doc.size_bytes|filesize }} · {{ doc.updated_at|localtime("%d %b %Y") }}</div>
+          </div>
+        </div>
+      </td>
+      {% if show_folder %}<td class="hide-sm muted">{{ doc.folder.path if doc.folder else "Home" }}</td>{% endif %}
+      <td class="num hide-sm">{{ doc.size_bytes|filesize }}</td>
+      <td class="hide-sm muted">{{ doc.updated_at|localtime }}</td>
+      <td class="actions">
+        <a class="icon-btn" href="{{ url_for('documents.download', doc_id=doc.id) }}" title="Download {{ doc.filename }}" aria-label="Download {{ doc.filename }}">{{ icon("download") }}</a>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{%- endmacro %}
+
+{% macro pager(pagination, endpoint) -%}
+{% if pagination and pagination.pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  {% set args = request.args.to_dict() %}
+  {% if pagination.has_prev %}{% set _ = args.update(page=pagination.prev_num) %}<a class="btn btn-ghost" href="{{ url_for(endpoint, **args) }}">← Previous</a>{% endif %}
+  <span class="muted">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+  {% if pagination.has_next %}{% set _ = args.update(page=pagination.next_num) %}<a class="btn btn-ghost" href="{{ url_for(endpoint, **args) }}">Next →</a>{% endif %}
+</nav>
+{% endif %}
+{%- endmacro %}

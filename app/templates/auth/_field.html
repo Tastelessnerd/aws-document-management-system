@@ -1,0 +1,8 @@
+{% macro field(f, autocomplete=False, autofocus=False, hint=None) -%}
+<div class="field{% if f.errors %} has-error{% endif %}">
+  {{ f.label }}
+  {{ f(autocomplete=autocomplete, autofocus=autofocus, **({'aria-invalid': 'true'} if f.errors else {})) }}
+  {% if hint and not f.errors %}<p class="hint">{{ hint }}</p>{% endif %}
+  {% for error in f.errors %}<p class="error-text">{{ error }}</p>{% endfor %}
+</div>
+{%- endmacro %}

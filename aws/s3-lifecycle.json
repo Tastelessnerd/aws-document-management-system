@@ -1,0 +1,11 @@
+{
+  "Rules": [
+    {
+      "ID": "expire-old-versions-and-incomplete-uploads",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "users/" },
+      "NoncurrentVersionExpiration": { "NoncurrentDays": 30 },
+      "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 7 }
+    }
+  ]
+}

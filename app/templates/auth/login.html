@@ -1,0 +1,14 @@
+{% extends "auth/_layout.html" %}
+{% from "auth/_field.html" import field %}
+{% block title %}Sign in{% endblock %}
+{% block auth_form %}
+<h2>Sign in</h2>
+<p class="muted">Welcome back. Enter your details to open your vault.</p>
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.email, autocomplete="email", autofocus=True) }}
+  {{ field(form.password, autocomplete="current-password") }}
+  <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+</form>
+<p class="switch">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+{% endblock %}

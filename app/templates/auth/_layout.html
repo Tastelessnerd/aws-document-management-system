@@ -1,0 +1,21 @@
+{% from "_macros.html" import icon %}
+{% extends "base.html" %}
+{% block body_class %}auth-page{% endblock %}
+{% block main_class %}auth-main{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <section class="auth-intro">
+    <div class="brand brand-lg"><span class="brand-mark">{{ icon("shield", 24) }}</span>{{ app_name }}</div>
+    <h1>Your documents, locked down in the cloud.</h1>
+    <ul class="feature-list">
+      <li>{{ icon("lock") }} Every file encrypted at rest with AWS KMS</li>
+      <li>{{ icon("shield") }} Only you can open your documents</li>
+      <li>{{ icon("folder") }} Organise with folders and tags</li>
+      <li>{{ icon("search") }} Find anything by name, tag or date</li>
+    </ul>
+  </section>
+  <section class="card auth-card">
+    {% block auth_form %}{% endblock %}
+  </section>
+</div>
+{% endblock %}

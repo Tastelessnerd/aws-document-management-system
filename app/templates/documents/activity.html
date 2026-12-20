@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Activity{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Activity</h1><p class="muted">Your last 100 actions, recorded in the audit log. Times shown in {{ tz_name }}.</p></div>
+</div>
+{% if entries %}
+<div class="table-wrap card flush">
+<table class="doc-table">
+  <thead><tr><th>When</th><th>Action</th><th>Details</th><th class="hide-sm">IP address</th></tr></thead>
+  <tbody>
+  {% for e in entries %}
+    <tr>
+      <td class="muted nowrap">{{ e.created_at|localtime }}</td>
+      <td><span class="pill pill-{{ 'warn' if e.action in ['login_failed', 'delete', 'folder_delete'] else 'neutral' }}">{{ action_labels.get(e.action, e.action) }}</span></td>
+      <td>{{ e.detail or "—" }}</td>
+      <td class="hide-sm muted"><code>{{ e.ip_address or "—" }}</code></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty"><p class="muted">No activity yet.</p></div>
+{% endif %}
+{% endblock %}

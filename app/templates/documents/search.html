@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, doc_rows, pager %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Search</h1><p class="muted">Matches file names, descriptions and tags. Only your own documents are searched.</p></div>
+</div>
+
+<form class="card search-form" method="get" action="{{ url_for('documents.search') }}" role="search">
+  <div class="search-main">
+    {{ icon("search") }}
+    <input type="search" name="q" value="{{ q }}" placeholder="e.g. invoice 2026" aria-label="Search terms" autofocus>
+    <button class="btn btn-primary" type="submit">Search</button>
+  </div>
+  <div class="filters">
+    <label>Type
+      <select name="type">
+        <option value="">Any type</option>
+        {% for key, label in categories.items() %}<option value="{{ key }}" {{ "selected" if category == key }}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Folder
+      <select name="folder">
+        <option value="">Any folder</option>
+        <option value="root" {{ "selected" if folder_value == "root" }}>Home (top level)</option>
+        {% for fid, path in folder_choices %}<option value="{{ fid }}" {{ "selected" if folder_value == fid|string }}>{{ path }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Uploaded from <input type="date" name="from" value="{{ date_from }}"></label>
+    <label>to <input type="date" name="to" value="{{ date_to }}"></label>
+    {% if searched %}<a class="btn btn-ghost" href="{{ url_for('documents.search') }}">Clear</a>{% endif %}
+  </div>
+</form>
+
+{% if searched %}
+  <div class="section-head"><h2 class="section-title">Results <span class="count">{{ pagination.total }}</span></h2></div>
+  {% if pagination.items %}
+    {{ doc_rows(pagination.items, show_folder=True) }}
+    {{ pager(pagination, "documents.search") }}
+  {% else %}
+    <div class="empty"><span class="empty-icon">{{ icon("search", 32) }}</span><p><strong>No documents match.</strong></p><p class="muted">Try fewer words or remove a filter.</p></div>
+  {% endif %}
+{% endif %}
+{% endblock %}

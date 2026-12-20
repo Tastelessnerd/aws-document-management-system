@@ -1,0 +1,33 @@
+[Unit]
+Description=DocVault document management system (Gunicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=dms
+Group=dms
+WorkingDirectory=/opt/dms/app
+EnvironmentFile=/opt/dms/.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/dms/venv/bin/gunicorn wsgi:app \
+    --workers 2 --threads 2 \
+    --bind 127.0.0.1:8000 \
+    --timeout 120 \
+    --no-control-socket \
+    --access-logfile - --error-logfile -
+Restart=on-failure
+RestartSec=5
+
+# Hardening: the service user can't change its own code or the OS.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
